@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Алексей · ИИ-аватар</title>
+  <meta name="description" content="Познакомься с цифровым аватаром Алексея. Послушай приветствие и выбери один из трёх вопросов.">
+  <meta property="og:title" content="Алексей · ИИ-аватар">
+  <meta property="og:description" content="Выбери вопрос и послушай ответ голосом Алексея.">
+  <meta property="og:locale" content="ru_RU">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="cutout.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 14V2m-4 4 4-4 4 4M7.5 9H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1.5"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1.4 7 2.4 8.3 9 10-6.6 1.5-7.6 2.6-9 10C8.6 15.6 7.6 14.5 1 13c6.6-1.7 7.6-3 9-10ZM19 0c.6 3.2 1.1 3.9 4.6 4.8-3.5.8-4 1.5-4.6 4.8-.6-3.3-1.1-4-4.5-4.8C17.9 3.9 18.4 3.2 19 0Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8c0-1.3 1.2-2.1 2.4-1.4l12 7.2c1 .6 1 2.2 0 2.8l-12 7.2C7.2 21.3 6 20.5 6 19.2Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="2.25"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" stroke-width="2.2"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <div class="brand"><img src="icon.svg" width="36" height="36" alt="">Алексей</div>
+  <div class="tools">
+    <button id="shareLink" class="tool" aria-label="Поделиться"><svg><use href="#share"/></svg><span>Поделиться</span></button>
+    <button id="configure" class="tool circle" aria-label="Настройки" title="Настройки"><svg><use href="#tune"/></svg></button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Говорящий портрет">
+    <img id="fallback" alt="Алексей" src="cutout.webp">
+    <canvas id="portrait" width="1000" height="1250" role="img" aria-label="Анимированный портрет Алексея"></canvas>
+    <div class="top">
+      <span class="badge glass"><svg><use href="#spark"/></svg>ИИ-аватар</span>
+      <button id="zoom" class="circle glass" aria-label="Увеличить портрет"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div id="words" hidden></div>
+    <div class="bottom">
+      <div class="presence"><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="state">Готов к разговору</span></div>
+      <button id="sound" class="circle glass" aria-label="Выключить звук"><svg><use href="#speaker"/></svg></button>
+    </div>
+  </section>
+  <section class="conversation" aria-label="Диалог с аватаром">
+    <div class="copy" aria-live="polite" aria-atomic="true">
+      <h1 id="headline">Привет, я <span>Алексей.</span></h1>
+      <p id="subtitle">Это мой цифровой аватар. Выбери вопрос, чтобы услышать ответ моим голосом.</p>
+    </div>
+    <div id="player">
+      <button class="circle" id="toggle" aria-label="Послушать приветствие"><svg><use href="#play"/></svg></button>
+      <div class="track">
+        <div class="caption"><button id="playText">Послушать приветствие</button><span id="time">0:10</span></div>
+        <div class="seek">
+          <div id="wave" aria-hidden="true"></div>
+          <input type="range" id="scrub" aria-label="Позиция в записи" min="0" max="10" value="0" step="0.01">
+        </div>
+      </div>
+    </div>
+    <div class="choices">
+      <div class="section-title"><h2>Выбери вопрос</h2><button id="home" hidden><svg><use href="#back"/></svg>К приветствию</button></div>
+      <div id="questions"></div>
+    </div>
+    <p class="note">Ответы подготовлены заранее. Голос синтезирован с помощью ИИ.</p>
+    <noscript>Для анимации и звука включи JavaScript в браузере.</noscript>
+  </section>
+</main>
+<dialog id="settings" aria-labelledby="prefs-title">
+  <div class="settings-top"><h2 id="prefs-title">Настройки</h2><button id="closeSettings" class="circle" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+  <label for="motion">Движения головы</label>
+  <select id="motion">
+    <option value="natural">Плавные повороты и кивки</option>
+    <option value="expressive">Выразительные движения</option>
+    <option value="still">Без движений головы</option>
+  </select>
+  <label class="setting">Субтитры на портрете<input id="captions" type="checkbox" role="switch"></label>
+  <p>Настройки сохраняются в этом браузере. Если на устройстве включено уменьшение движения, голова остаётся неподвижной.</p>
+  <button id="done">Готово</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<audio id="audio" preload="auto" playsinline src="hello.wav"></audio>
+</body></html>
