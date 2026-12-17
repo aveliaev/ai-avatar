@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' blob:; connect-src https://d5dnsvl123g0k39e9bfb.c9rejyzt.apigw.yandexcloud.net; base-uri 'none'; form-action 'none'">
   <title>Алексей · ИИ-аватар</title>
-  <meta name="description" content="Познакомься с цифровым аватаром Алексея. Послушай приветствие и выбери один из трёх вопросов.">
+  <meta name="description" content="Познакомься с цифровым аватаром Алексея. Послушай приветствие и задай свой вопрос.">
   <meta property="og:title" content="Алексей · ИИ-аватар">
-  <meta property="og:description" content="Выбери вопрос и послушай ответ голосом Алексея.">
+  <meta property="og:description" content="Выбери готовый ответ голосом Алексея или задай новый вопрос ИИ.">
   <meta property="og:locale" content="ru_RU">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cutout.webp">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=cloud1">
+  <script src="app.js?v=cloud1" type="module"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -30,6 +30,7 @@
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="2.25"/></symbol>
   <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" stroke-width="2.2"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.4"/></symbol>
 </svg>
 <header>
   <div class="brand"><img src="icon.svg" width="36" height="36" alt="">Алексей</div>
@@ -55,7 +56,7 @@
   <section class="conversation" aria-label="Диалог с аватаром">
     <div class="copy" aria-live="polite" aria-atomic="true">
       <h1 id="headline">Привет, я <span>Алексей.</span></h1>
-      <p id="subtitle">Это мой цифровой аватар. Выбери вопрос, чтобы услышать ответ моим голосом.</p>
+      <p id="subtitle">Это мой цифровой аватар. Задай свой вопрос или послушай готовые ответы моим голосом.</p>
     </div>
     <div id="player">
       <button class="circle" id="toggle" aria-label="Послушать приветствие"><svg><use href="#play"/></svg></button>
@@ -67,11 +68,20 @@
         </div>
       </div>
     </div>
+    <div class="ask">
+      <form id="askForm" autocomplete="off">
+        <textarea id="question" aria-label="Твой вопрос" aria-describedby="cloudNote" placeholder="Напиши свой вопрос…" maxlength="300" rows="1" enterkeyhint="send"></textarea>
+        <span id="charCount" hidden></span>
+        <span id="pending" role="status" hidden>Готовлю ответ…</span>
+        <button id="sendQuestion" class="circle" type="submit" aria-label="Отправить вопрос" disabled><svg><use href="#send"/></svg></button>
+      </form>
+      <p id="askError" role="alert" hidden></p>
+      <p class="note" id="cloudNote">На твой вопрос ответит Yandex Cloud голосом Яндекса. До 10 вопросов в день с одного IP.</p>
+    </div>
     <div class="choices">
-      <div class="section-title"><h2>Выбери вопрос</h2><button id="home" hidden><svg><use href="#back"/></svg>К приветствию</button></div>
+      <div class="section-title"><h2>Готовые ответы</h2><button id="home" hidden><svg><use href="#back"/></svg>К приветствию</button></div>
       <div id="questions"></div>
     </div>
-    <p class="note">Ответы подготовлены заранее. Голос синтезирован с помощью ИИ.</p>
     <noscript>Для анимации и звука включи JavaScript в браузере.</noscript>
   </section>
 </main>
