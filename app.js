@@ -2,6 +2,33 @@ import {makeActor} from './actor.js';
 import {clips} from './clips.js';
 
 const endpoint='https://d5dnsvl123g0k39e9bfb.c9rejyzt.apigw.yandexcloud.net/ask';
+
+// Confirm a live connection with a static gateway response. A slow TLS handshake
+// can be retried here. Never retry a question, even if the response was lost.
+async function connectToGateway(signal) {
+  const url = new URL("/ready", endpoint);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (signal.aborted) throw signal.reason;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    signal.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(cancel, 1800 + 100 * attempt);
+    try {
+      const probe = await fetch(url, {
+        credentials: "omit", cache: "no-store", redirect: "error", signal: controller.signal,
+      });
+      if (!probe.ok) throw new Error("Gateway unavailable");
+      await probe.text();
+      return;
+    } catch (error) {
+      if (signal.aborted || attempt === 7 || !controller.signal.aborted) throw error;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+    }
+  }
+}
+
 const $ = id => document.getElementById(id);
 const audio = $('audio'), stage = $('stage'), scrub = $('scrub');
 const question=$('question'), sendQuestion=$('sendQuestion');
@@ -200,6 +227,7 @@ $('askForm').onsubmit=async e=>{
   refreshForm();
   setState(state==='playing'||state==='loading'?'paused':state);
   try{
+    await connectToGateway(controller.signal);
     const response=await fetch(endpoint,{
       method:'POST',signal:controller.signal,credentials:'omit',redirect:'error',cache:'no-store',
       headers:{'Content-Type':'application/json'},body:JSON.stringify({question:prompt})
